@@ -1,0 +1,13 @@
+{
+  "name": "serena-max-pipeline",
+  "private": true,
+  "type": "module",
+  "description": "Asset tools for the Serena & Max game: GLB decode/pack and toy simplification.",
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "0.22.0",
+    "sharp": "0.33.5"
+  }
+}

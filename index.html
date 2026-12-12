@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serena &amp; Max Climb</title>
+<style>
+  :root { --bg:#2a2420; --panel:rgba(255,250,243,.9); --ink:#2b2420; --muted:#6d625a; --accent:#c8692f;
+          --line:rgba(0,0,0,.12); --gold:#e8a91c; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --panel:rgba(30,26,23,.88); --ink:#f3ece4; --muted:#b5a99e; --accent:#f08a4b; --line:rgba(255,255,255,.14); }
+  }
+  :root[data-theme="dark"] { --panel:rgba(30,26,23,.88); --ink:#f3ece4; --muted:#b5a99e; --accent:#f08a4b; --line:rgba(255,255,255,.14); }
+  html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--ink);
+    font:14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  canvas { display:block; touch-action:none; }
+  body { touch-action:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
+  /* touch controls (shown on touch screens) */
+  .touchctl { display:none; position:fixed; z-index:5; touch-action:none; }
+  body.touch .touchctl { display:block; }
+  body.touch[data-mode="watch"] #jumpTouch { display:none; }
+  #stick { left:calc(20px + env(safe-area-inset-left)); bottom:calc(24px + env(safe-area-inset-bottom));
+    width:132px; height:132px; border-radius:50%; background:rgba(255,255,255,.14);
+    border:2px solid rgba(255,255,255,.4); backdrop-filter:blur(4px); }
+  #knob { position:absolute; left:50%; top:50%; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%;
+    background:rgba(255,255,255,.9); box-shadow:0 2px 8px rgba(0,0,0,.35); pointer-events:none; }
+  #jumpTouch { right:calc(24px + env(safe-area-inset-right)); bottom:calc(36px + env(safe-area-inset-bottom));
+    width:96px; height:96px; border-radius:50%; background:var(--accent); color:#fff; border:none;
+    font-weight:700; font-size:16px; box-shadow:0 4px 14px rgba(0,0,0,.35); padding:0; }
+  #jumpTouch:active { transform:scale(.94); }
+  .panel { position:fixed; background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:12px 14px; backdrop-filter:blur(6px); box-shadow:0 6px 24px rgba(0,0,0,.18); box-sizing:border-box; }
+  #ui { left:16px; top:16px; max-width:calc(100vw - 64px); }
+  #ui h1 { font-size:15px; margin:0 0 8px; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; }
+  button { font:inherit; color:var(--ink); background:transparent; border:1px solid var(--line);
+    border-radius:8px; padding:6px 10px; cursor:pointer; }
+  button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .keys { color:var(--muted); margin-top:8px; font-size:12.5px; line-height:1.6; }
+  kbd { font:inherit; font-size:11.5px; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 4px; }
+  #hud { right:16px; top:16px; text-align:right; min-width:170px; }
+  #score { font-size:30px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1; }
+  #mult { display:inline-block; background:var(--gold); color:#2b2420; font-weight:700; border-radius:6px; padding:0 6px; margin-left:6px; font-size:14px; vertical-align:middle; }
+  #meta { color:var(--muted); font-size:12.5px; }
+  #objective { margin-top:6px; font-weight:600; }
+  #toasts { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+  .toast { position:absolute; transform:translate(-50%,-50%); font-weight:700; color:#fff; font-size:16px;
+    text-shadow:0 2px 6px rgba(0,0,0,.6); animation:rise 1.2s ease-out forwards; white-space:nowrap; }
+  .toast.big { font-size:24px; color:#ffe08a; animation-duration:2.2s; }
+  @keyframes rise { from { opacity:1; margin-top:0; } 70% { opacity:1; } to { opacity:0; margin-top:-60px; } }
+  #loading { position:fixed; inset:0; display:grid; place-items:center; color:#d9cbbd; font-size:15px; }
+  @media (max-width: 700px), (max-height: 500px) {
+    .panel { padding:8px 10px; border-radius:10px; }
+    #ui { left:calc(8px + env(safe-area-inset-left)); top:calc(8px + env(safe-area-inset-top)); max-width:calc(100vw - 160px); }
+    #ui h1 { display:none; }
+    button { padding:5px 8px; font-size:13px; }
+    .keys { font-size:11.5px; line-height:1.45; margin-top:6px; }
+    #hud { right:calc(8px + env(safe-area-inset-right)); top:calc(8px + env(safe-area-inset-top)); min-width:0; max-width:132px; }
+    #score { font-size:22px; } #mult { font-size:12px; } #meta { font-size:11.5px; } #objective { font-size:12px; }
+  }
+  @media (max-width: 420px) { #ui .keys { display:none; } .long { display:none; } }
+</style>
+</head>
+<body>
+<div id="loading">Loading the living room…</div>
+<div id="ui" class="panel" hidden>
+  <h1>Serena &amp; Max</h1>
+  <div class="row">
+    <button data-mode="serena" aria-pressed="true"><span class="long">Play </span>Serena</button>
+    <button data-mode="max" aria-pressed="false"><span class="long">Play </span>Max</button>
+    <button data-mode="watch" aria-pressed="false">Watch</button>
+  </div>
+  <div class="keys" id="help">
+    <kbd>WASD</kbd>/<kbd>↑↓←→</kbd> walk · <kbd>Shift</kbd> run · <kbd>Space</kbd> jump · <kbd>Tab</kbd> switch<br>
+    Face the furniture you want and jump. Serena climbs high; Max pushes the ball into the toy box through its open side.
+  </div>
+</div>
+<div id="hud" class="panel" hidden>
+  <div><span id="score">0</span><span id="mult">×1</span></div>
+  <div id="meta"><span id="lap">Lap 1</span> · <span id="toys"></span></div>
+  <div id="objective"></div>
+</div>
+<div id="toasts"></div>
+<div id="stick" class="touchctl" aria-label="Move"><div id="knob"></div></div>
+<button id="jumpTouch" class="touchctl" aria-label="Jump">Jump</button>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

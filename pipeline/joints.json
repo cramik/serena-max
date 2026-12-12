@@ -1,0 +1,16 @@
+{
+ "_note": "Joint positions in pixels on the 800px side render (head on the left). x->world Y, y->world Z.",
+ "serena": {"S": 2.0857, "cz": 0.6425, "hind_seam": 0.5,
+   "pelvis":[495,370],"mid":[360,345],"chest":[235,350],"neck":[175,265],"head":[125,215],"nose":[40,265],
+   "tail1":[585,390],"tail2":[605,470],"tail3":[655,525],"tail4":[760,520],
+   "F":{"top":[235,430],"j1":[215,520],"j2":[200,600],"paw":[188,636]},
+   "B":{"top":[480,430],"j1":[455,515],"j2":[490,590],"paw":[470,636]},
+   "tag": {"_note": "collar tag sunk into the chest fur: mesh pieces entirely inside the disc or its ring box get pushed forward and bound to the neck",
+           "disc_center": [-0.012, 0.644], "disc_radius": 0.072, "ymin": -0.76, "ymax": -0.722,
+           "ring_min": [-0.045, -0.76, 0.70], "ring_max": [0.02, -0.72, 0.75], "push": [0, -0.035, 0]}},
+ "max2": {"S": 2.0915, "cz": 0.8021,
+   "pelvis":[620,375],"mid":[450,365],"chest":[300,375],"neck":[250,285],"head":[185,220],"nose":[45,280],
+   "tail1":[665,350],"tail2":[700,300],"tail3":[730,250],"tail4":[755,215],
+   "F":{"top":[295,430],"j1":[300,525],"j2":[290,640],"paw":[268,696]},
+   "B":{"top":[620,430],"j1":[625,520],"j2":[680,615],"paw":[655,696]}}
+}
